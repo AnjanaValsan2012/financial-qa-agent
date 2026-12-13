@@ -52,6 +52,7 @@
   <nav aria-label="Page sections">
     <a href="#overview">Architecture</a><a href="#chunks">Chunk examples</a>
     <a href="#schema">Pinecone schema</a><a href="#retrieval">Retrieval example</a>
+    <a href="#references">Source highlighting</a>
   </nav>
 </header>
 <main>
@@ -199,6 +200,48 @@ Uploaded document:
     accuracy or safety judge in the runtime graph.</div>
   </section>
 
+  <section id="references">
+    <h2>5. From an answer citation to the highlighted source</h2>
+    <p>Q&amp;A citations now open the <strong>exact cited chunk</strong> in a new
+    browser tab, highlighted in yellow inside the complete original transcript.</p>
+    <div class="flow" aria-label="Citation navigation">
+      <span class="node">Answer cites a chunk</span><span class="arrow">&rarr;</span>
+      <span class="node">Readable company / quarter link</span><span class="arrow">&rarr;</span>
+      <span class="node">Locate the original excerpt</span><span class="arrow">&rarr;</span>
+      <span class="node">Highlight yellow and scroll</span>
+    </div>
+    <h3>Try the fixed-512 example from this page</h3>
+    <p><a id="highlighted-source-link" target="_blank" rel="noopener noreferrer">Open Apple FY2023 Q1 at the cited $117.2 billion passage</a></p>
+    <p class="muted">Requires the local Streamlit app running at
+    http://127.0.0.1:8501. This is a local demo link, not a cloud application.</p>
+    <pre id="citation-url"></pre>
+    <table>
+      <thead><tr><th>URL component</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>transcript</code></td><td>Selects a manifest-listed original call.</td></tr>
+        <tr><td><code>chunk</code></td><td>Identifies the exact source chunk cited by the answer.</td></tr>
+        <tr><td><code>namespace</code></td><td>Selects fixed or semantic chunks. The same ID can contain different text in each namespace.</td></tr>
+        <tr><td><code>#referenced-passage</code></td><td>Targets the yellow-marked excerpt; the page scrolls it into view.</td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>The answer model returns a supporting chunk ID constrained to supplied evidence.</li>
+      <li>The UI displays a readable company and fiscal-quarter label; raw chunk IDs are not shown in the answer.</li>
+      <li>The link carries the transcript ID, chunk ID, and namespace.</li>
+      <li>The transcript route finds that chunk in the local dataset and matches its text to the original transcript, allowing normalized whitespace and line endings.</li>
+      <li>The original excerpt is highlighted yellow and brought into view. The complete transcript and unchanged original TXT download remain available.</li>
+    </ol>
+    <div class="note"><strong>Why the earlier links did not highlight:</strong>
+    Q&amp;A links selected only a transcript, so there was no particular excerpt
+    to mark. Comparison references already selected a speaker turn. Q&amp;A
+    links now select a chunk; comparison links continue to select a turn.</div>
+    <p><strong>No new AI request:</strong> following a source link only reads
+    local files. An unknown chunk, namespace, or unmatched source produces an
+    explicit error instead of highlighting unrelated text.</p>
+    <p class="muted">After updating the application, choose Rerun and reopen a
+    citation from the answer. Old transcript-only links cannot select a chunk.</p>
+  </section>
+
   <section>
     <h2>Source code and provenance</h2>
     <ul>
@@ -272,6 +315,14 @@ Uploaded document:
   const queryVector = data.search_request.score_by[0].values;
   show("query-vector-preview", "Actual query vector: " + queryVector.length + " dimensions.\nFirst 6 values: " + JSON.stringify(queryVector.slice(0,6)) + "\nPreview only; the complete values appear in the search request below.");
   show("search-request", data.search_request);
+  const fixedExample = data.examples.find(example => example.namespace === "fixed_512");
+  const citationUrl = new URL("http://127.0.0.1:8501/");
+  citationUrl.searchParams.set("transcript", fixedExample.document.transcript_id);
+  citationUrl.searchParams.set("chunk", fixedExample.document._id);
+  citationUrl.searchParams.set("namespace", fixedExample.namespace);
+  citationUrl.hash = "referenced-passage";
+  document.getElementById("highlighted-source-link").href = citationUrl.href;
+  show("citation-url", citationUrl.href);
   show("provenance", "Stored records verified and question embedding generated at " + data.verified_at + ". The complete example data is embedded in this HTML file.");
 </script>
 </body>
