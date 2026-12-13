@@ -489,7 +489,7 @@ No guarantee against inappropriate or incorrect answers is made.
 
 ## Project documentation
 
-- [HTML recording companion](docs/demo-talking-points.html): talking points,
+- [HTML recording companion](docs/demo-talking-points.html):
   complete fixed/semantic chunk examples, all Pinecone record fields and vectors,
   and a real question embedding. Download the HTML and open it in a browser;
   GitHub displays HTML source rather than running the page.
