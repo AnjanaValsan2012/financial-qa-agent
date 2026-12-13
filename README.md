@@ -489,6 +489,13 @@ No guarantee against inappropriate or incorrect answers is made.
 
 ## Project documentation
 
+- [HTML recording companion](docs/demo-talking-points.html): talking points,
+  complete fixed/semantic chunk examples, all Pinecone record fields and vectors,
+  and a real question embedding. Download the HTML and open it in a browser;
+  GitHub displays HTML source rather than running the page.
+- [Demo refresh script](scripts/build_demo_page.py): verifies example records
+  with read-only Pinecone fetches and generates one Azure filter-extraction
+  response and one question embedding. It does not re-ingest or generate an answer.
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md): reproducible commands,
   implementation details, and verification history.
 - [Approved project plan](docs/PROJECT_PLAN.md): agreed scope and architecture.
