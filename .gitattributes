@@ -1,0 +1,3 @@
+data/transcripts/** -text
+data/chunks_*.jsonl -text
+results/*.csv -text

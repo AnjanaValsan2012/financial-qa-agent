@@ -8,7 +8,4 @@ __pycache__/
 .huggingface/
 .pytest_cache/
 data/*.parquet
-data/transcripts/
-data/chunks_*.jsonl
-results/eval_*.csv
 .streamlit/secrets.toml
