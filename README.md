@@ -495,6 +495,8 @@ No guarantee against inappropriate or incorrect answers is made.
 - [HTML recording companion](docs/demo-talking-points.html):
   complete fixed/semantic chunk examples, all Pinecone record fields and vectors,
   a real question embedding, and a clickable example of yellow source highlighting.
+  It also explains evidence-grading criteria, the exact grader instruction,
+  returned fields, retry routing, validation, and the limits of the checks.
   Download the HTML and open it in a browser;
   GitHub displays HTML source rather than running the page.
 - [Demo refresh script](scripts/build_demo_page.py): verifies example records
