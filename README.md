@@ -180,6 +180,8 @@ search configuration.
 - Reference URLs identify a manifest-listed transcript and speaker turn.
   Navigation highlights the matching passage inside the complete original TXT,
   including handling of speaker-label spacing and Windows line endings.
+- Q&A citations also carry the cited chunk ID and namespace, so the original
+  excerpt is highlighted in yellow rather than opening only the transcript.
 - Invalid sources, missing required output, and service failures are surfaced
   explicitly; they are not replaced with successful-looking placeholders.
 
@@ -458,9 +460,10 @@ retrieval, reranking, graph routing/refusal, assertions, comparison source
 constraints, chart figure selection, UI state, references, and PDF pagination.
 Live smoke checks are separate from mocked tests and incur service usage.
 
-Recent verification included **18 passing UI/PDF/reference tests**, browser
+Recent verification included **20 passing UI/PDF/reference tests**, browser
 checks of highlighted passage navigation, and matching **2,140 speaker turns
-across all 40 original transcripts**.
+across all 40 original transcripts**, plus source mapping for all **2,114 chunks**
+across both namespaces.
 
 ## Responsible AI, limitations, and production readiness
 

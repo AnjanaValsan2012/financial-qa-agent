@@ -8,6 +8,7 @@ import unittest
 import zlib
 from pathlib import Path
 from unittest.mock import Mock, patch
+from urllib.parse import parse_qs, urlsplit
 
 from streamlit.testing.v1 import AppTest
 
@@ -304,6 +305,75 @@ class AppTests(unittest.TestCase):
         self.assertEqual(unescape(selected), "Analyst: What about costs?")
         self.assertEqual(unescape(re.sub(r"<[^>]+>", "", html)), text)
         self.graph.invoke.assert_not_called()
+
+    def test_qa_citation_opens_and_highlights_its_chunk_without_another_model_call(self):
+        text = "Introduction.\r\nRevenue was $94.9 billion.\r\nEnd of transcript."
+        (self.transcripts / "AAA" / "2024_Q3.txt").write_bytes(text.encode("utf-8"))
+        path = Path(self.temporary.name) / "fixed.jsonl"
+        path.write_text(json.dumps({
+            "id": "AAA_2024_Q3#chunk_000", "text": "Revenue was $94.9 billion.",
+            "metadata": {
+                "transcript_id": "AAA_2024_Q3", "chunk_index": 0,
+                "strategy": config.FIXED_NAMESPACE,
+            },
+        }) + "\n", encoding="utf-8")
+        with patch.dict(config.CHUNK_PATHS, {config.FIXED_NAMESPACE: path}):
+            self.ui.run()
+            self.submit_question("What was revenue?")
+            source = self.ui.session_state["qa_result"]["sources"][0]
+            answer = next(
+                item.value for item in self.ui.markdown
+                if 'class="financial-answer"' in item.value
+            )
+            url = unescape(re.search(r'href="([^"]+)"', answer)[1])
+            self.assertEqual(urlsplit(url).fragment, "referenced-passage")
+            self.ui.query_params.update({
+                key: values[0] for key, values in parse_qs(urlsplit(url).query).items()
+            })
+            self.ui.run()
+            self.assertFalse(self.ui.exception)
+            html = next(
+                item.proto.body for item in self.ui.get("html")
+                if '<mark id="referenced-passage"' in item.proto.body
+            ).split("<script>", 1)[0]
+            selected = re.search(r'<mark\b[^>]*>(.*?)</mark>', html, re.S)[1]
+            self.assertEqual(unescape(selected), source["text"])
+            self.assertEqual(unescape(re.sub(r"<[^>]+>", "", html)), text)
+            self.graph.invoke.assert_called_once()
+
+    def test_chunk_selection_preserves_namespace_and_repeated_passage_position(self):
+        text = "Revenue <total> & sales.\r\nMiddle passage.\r\nRevenue <total> & sales."
+        paths = {}
+        for namespace, chunks in (
+            (config.FIXED_NAMESPACE, ["Revenue <total> & sales.", "Revenue <total> & sales."]),
+            (config.SEMANTIC_NAMESPACE, ["Revenue <total> & sales.", "Middle passage."]),
+        ):
+            path = Path(self.temporary.name) / f"{namespace}.jsonl"
+            path.write_text("\n".join(json.dumps({
+                "id": f"AAA_2024_Q3#chunk_{index:03d}", "text": chunk,
+                "metadata": {
+                    "transcript_id": "AAA_2024_Q3", "chunk_index": index, "strategy": namespace,
+                },
+            }) for index, chunk in enumerate(chunks)), encoding="utf-8")
+            paths[namespace] = path
+        with patch.dict(config.CHUNK_PATHS, paths):
+            fixed = app.referenced_chunk(
+                text, "AAA_2024_Q3", "AAA_2024_Q3#chunk_001", config.FIXED_NAMESPACE,
+            )
+            semantic = app.referenced_chunk(
+                text, "AAA_2024_Q3", "AAA_2024_Q3#chunk_001", config.SEMANTIC_NAMESPACE,
+            )
+            self.assertIn("Middle passage.", fixed.split("<mark")[0])
+            selected = re.search(r'<mark\b[^>]*>(.*?)</mark>', semantic, re.S)[1]
+            self.assertEqual(unescape(selected), "Middle passage.")
+            self.assertEqual(unescape(re.sub(r"<[^>]+>", "", fixed)), text)
+            for chunk, namespace in (
+                ("AAA_2024_Q3#chunk_999", config.FIXED_NAMESPACE),
+                ("BBB_2024_Q3#chunk_001", config.FIXED_NAMESPACE),
+                ("AAA_2024_Q3#chunk_001", "../.env"),
+            ):
+                with self.subTest(chunk=chunk, namespace=namespace), self.assertRaises(ValueError):
+                    app.referenced_chunk(text, "AAA_2024_Q3", chunk, namespace)
 
     def test_reference_selection_handles_repeated_passages_and_invalid_turns(self):
         turns = [

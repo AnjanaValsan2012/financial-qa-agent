@@ -24,7 +24,7 @@ from reportlab.pdfbase.ttfonts import TTFError, TTFont
 from reportlab.platypus import LayoutError, Paragraph, SimpleDocTemplate, Spacer
 
 import config
-from src.graph import State
+from src.graph import Source, State
 from src.comparison import Comparison, Evidence, generate_comparison
 from src.charts import create_revenue_chart, is_chart_request
 
@@ -105,11 +105,20 @@ def ask_agent(question: str) -> State:
         index.close()
 
 
-def transcript_url(record: dict, turn: int | None = None) -> str:
+def transcript_url(record: dict, turn: int | None = None, *, source: Source | None = None) -> str:
     params = {"transcript": record["transcript_id"]}
+    if turn is not None and source is not None:
+        raise ValueError("A transcript link cannot select both a turn and a chunk.")
     if turn is not None:
         params["turn"] = str(turn)
-    return "?" + urlencode(params) + ("#referenced-passage" if turn is not None else "")
+    if source is not None:
+        namespace = source["metadata"].get("namespace", config.FIXED_NAMESPACE)
+        if namespace not in config.CHUNK_PATHS or source["transcript_id"] != record["transcript_id"]:
+            raise ValueError("Answer source has an invalid namespace or transcript.")
+        params.update({"chunk": source["id"], "namespace": namespace})
+    return "?" + urlencode(params) + (
+        "#referenced-passage" if turn is not None or source is not None else ""
+    )
 
 
 def linked_answer(result: State, records: list[dict]) -> str:
@@ -125,7 +134,7 @@ def linked_answer(result: State, records: list[dict]) -> str:
         label = f"{config.COMPANY_NAMES[record['symbol']]} | {period(record)}"
         parts.extend([
             escape(result["answer"][end:citation.start()]),
-            f'<a href="{escape(transcript_url(record), quote=True)}" target="_blank" '
+            f'<a href="{escape(transcript_url(record, source=source), quote=True)}" target="_blank" '
             f'rel="noopener noreferrer">{escape(label)}</a>',
         ])
         end = citation.end()
@@ -231,7 +240,7 @@ def render_query(records: list[dict]) -> None:
             with st.expander(f"Evidence excerpt {number}"):
                 st.link_button(
                     f"Open full transcript: {config.COMPANY_NAMES[record['symbol']]} | {period(record)}",
-                    transcript_url(record),
+                    transcript_url(record, source=source),
                 )
                 st.text(source["text"])
         if st.button("Clear answer", key="clear_answer"):
@@ -286,6 +295,46 @@ def read_transcript(record: dict) -> dict:
     return payload
 
 
+def marked_transcript(text: str, start: int, end: int) -> str:
+    return (
+        '<div style="white-space:pre-wrap;overflow-wrap:anywhere">'
+        + escape(text[:start])
+        + '<mark id="referenced-passage" style="background:#fff3c4;color:#1f2937;'
+        'scroll-margin-top:5rem">'
+        + escape(text[start:end])
+        + "</mark>"
+        + escape(text[end:])
+        + "</div>"
+    )
+
+
+def referenced_chunk(text: str, transcript_id: str, chunk_id: str, namespace: str) -> str:
+    if namespace not in config.CHUNK_PATHS or not re.fullmatch(
+        re.escape(transcript_id) + r"#chunk_[0-9]+", chunk_id,
+    ):
+        raise ValueError("The referenced chunk or namespace is invalid.")
+    with config.CHUNK_PATHS[namespace].open(encoding="utf-8") as stream:
+        chunks = [json.loads(line) for line in stream if line.strip()]
+    chunks = sorted(
+        (chunk for chunk in chunks if chunk["metadata"]["transcript_id"] == transcript_id),
+        key=lambda chunk: chunk["metadata"]["chunk_index"],
+    )
+    if not any(chunk["id"] == chunk_id for chunk in chunks):
+        raise ValueError("The referenced chunk is not in this transcript.")
+    cursor = 0
+    for chunk in chunks:
+        if chunk["metadata"]["strategy"] != namespace or not chunk["text"].strip():
+            raise ValueError("The referenced chunk has invalid source metadata or text.")
+        pattern = r"\s+".join(re.escape(word) for word in chunk["text"].split())
+        match = re.compile(pattern).search(text, cursor)
+        if match is None:
+            raise ValueError("The referenced chunk does not match the original transcript.")
+        if chunk["id"] == chunk_id:
+            return marked_transcript(text, match.start(), match.end())
+        cursor = match.start() + 1
+    raise ValueError("The referenced chunk could not be located.")
+
+
 def referenced_transcript(text: str, turns: list[dict], turn: str) -> str:
     if not re.fullmatch(r"[1-9][0-9]*", turn) or int(turn) > len(turns):
         raise ValueError("The referenced passage is not in this transcript.")
@@ -303,16 +352,7 @@ def referenced_transcript(text: str, turns: list[dict], turn: str) -> str:
         header_start = text.rfind("\n", 0, start) + 1
         if re.fullmatch(re.escape(item["speaker"]) + r"\s*:\s*", text[header_start:start]):
             start = header_start
-    return (
-        '<div style="white-space:pre-wrap;overflow-wrap:anywhere">'
-        + escape(text[:start])
-        + '<mark id="referenced-passage" style="background:#fff3c4;color:#1f2937;'
-        'scroll-margin-top:5rem">'
-        + escape(text[start:cursor])
-        + "</mark>"
-        + escape(text[cursor:])
-        + "</div>"
-    )
+    return marked_transcript(text, start, cursor)
 
 
 def render_transcript(records: list[dict], transcript_id: str) -> None:
@@ -336,10 +376,18 @@ def render_transcript(records: list[dict], transcript_id: str) -> None:
     st.link_button("Back to search", "?")
     st.download_button("Download transcript file", content, file_name=path.name, mime="text/plain")
     st.subheader("Full transcript")
-    if "turn" in st.query_params:
+    if "turn" in st.query_params or "chunk" in st.query_params:
         try:
-            call = read_transcript(record)
-            html = referenced_transcript(text, call["structured_content"], st.query_params["turn"])
+            if "turn" in st.query_params and "chunk" in st.query_params:
+                raise ValueError("The link selects both a turn and a chunk.")
+            if "chunk" in st.query_params:
+                html = referenced_chunk(
+                    text, transcript_id, st.query_params["chunk"],
+                    st.query_params.get("namespace", config.FIXED_NAMESPACE),
+                )
+            else:
+                call = read_transcript(record)
+                html = referenced_transcript(text, call["structured_content"], st.query_params["turn"])
         except (OSError, UnicodeError, ValueError, KeyError) as error:
             logger.error("Referenced transcript passage could not be opened: %s", type(error).__name__)
             st.error(f"Cannot open the referenced passage ({type(error).__name__}).")
