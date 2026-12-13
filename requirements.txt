@@ -1,0 +1,16 @@
+langchain==1.5.2
+langchain-core==1.9.0
+langchain-openai==1.8.6
+langchain-text-splitters==1.2.0
+langchain-experimental==0.4.2
+langgraph==1.2.25
+pinecone==10.3.0
+datasets==5.2.0
+huggingface_hub==2.5.0
+pandas==3.1.2
+pyarrow==26.0.1
+tiktoken==0.14.0
+streamlit==1.68.0
+reportlab==4.4.9
+python-dotenv==1.2.4
+langsmith==0.16.7

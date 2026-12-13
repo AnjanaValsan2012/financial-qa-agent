@@ -1,0 +1,1 @@
+"""Financial Q&A components."""

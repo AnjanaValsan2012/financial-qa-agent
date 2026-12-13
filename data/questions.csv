@@ -1,0 +1,21 @@
+id,question,ticker,fiscal_year,quarter,expected_answer,answer_match,type
+1,What was NVIDIA's total revenue in Q4 fiscal 2024?,NVDA,2024,4,$22.1 billion,22.1,metric
+2,What was NVIDIA's Data Center revenue in Q4 fiscal 2024?,NVDA,2024,4,$18.4 billion,18.4,metric
+3,What revenue outlook did NVIDIA give for Q1 fiscal 2025 on its Q4 fiscal 2024 call?,NVDA,2024,4,$24 billion plus or minus 2%,24 billion,guidance
+4,What was NVIDIA's Data Center revenue in Q3 fiscal 2024?,NVDA,2024,3,$14.5 billion,14.5,metric
+5,How much did Azure and other cloud services grow in Microsoft's Q4 fiscal 2024?,MSFT,2024,4,29% and 30% in constant currency,29%,metric
+6,How much did Azure and other cloud services grow in Microsoft's Q1 fiscal 2024?,MSFT,2024,1,29% and 28% in constant currency,29%,metric
+7,What did Microsoft say drove better-than-expected Azure growth in Q1 fiscal 2024?,MSFT,2024,1,Increased GPU capacity and better-than-expected GPU utilization of AI services plus slightly higher per-user growth,,commentary
+8,What was Apple's revenue in Q4 fiscal 2024?,AAPL,2024,4,$94.9 billion,94.9,metric
+9,What did Apple management say about Apple Intelligence rollout timing in Q4 fiscal 2024?,AAPL,2024,4,First US English features available earlier that week; additional features in December and more features and languages in coming months,,commentary
+10,What was AWS segment revenue in Q4 2023 and its growth rate?,AMZN,2023,4,$24.2 billion and 13% year-over-year growth,24.2,metric
+11,What was AWS revenue in Q4 2024?,AMZN,2024,4,$28.8 billion and 19% year-over-year growth,28.8,metric
+12,How did Amazon describe generative AI demand on AWS in Q4 2024?,AMZN,2024,4,Growth in generative and non-generative AI offerings and infrastructure investment to support AI services demand,,commentary
+13,What was JPMorgan's net income in Q4 2023?,JPM,2023,4,$9.3 billion,9.3,metric
+14,How large was the FDIC special assessment JPMorgan recorded in Q4 2023?,JPM,2023,4,$2.9 billion,2.9,metric
+15,What was JPMorgan's net income in Q4 2024?,JPM,2024,4,$14 billion,14 billion,metric
+16,What did JPMorgan say about net interest income expectations for 2025 on its Q4 2024 call?,JPM,2024,4,2025 NII excluding markets expected to be approximately $90 billion,,guidance
+17,Compare AWS growth in Q4 2023 versus Q4 2024.,AMZN,2023|2024,4,13% versus 19%,19%,multi-hop
+18,Which analyst questions on NVIDIA's Q4 fiscal 2024 call focused on supply constraints?,NVDA,2024,4,Stacy Rasgon asked about next-generation constraints; Matt Ramsay asked about demand versus supply and allocation; Timothy Arcuri asked about lead times and supply commitments,,analyst-QA
+19,What was Tesla's vehicle delivery count in Q4 2024?,TSLA,2024,4,NOT IN CORPUS,,unanswerable
+20,What was Apple's revenue in Q4 fiscal 2019?,AAPL,2019,4,NOT IN CORPUS,,unanswerable

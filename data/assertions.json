@@ -1,0 +1,77 @@
+{
+  "1": [
+    {"id": "q1-a1", "fact": "NVIDIA's total revenue in Q4 fiscal 2024 was $22.1 billion."}
+  ],
+  "2": [
+    {"id": "q2-a1", "fact": "NVIDIA's Data Center revenue in Q4 fiscal 2024 was $18.4 billion."}
+  ],
+  "3": [
+    {"id": "q3-a1", "fact": "On its Q4 fiscal 2024 call NVIDIA forecast Q1 fiscal 2025 total revenue of $24 billion."},
+    {"id": "q3-a2", "fact": "The tolerance on NVIDIA's Q1 fiscal 2025 revenue forecast was plus or minus 2%."}
+  ],
+  "4": [
+    {"id": "q4-a1", "fact": "NVIDIA's Data Center revenue in Q3 fiscal 2024 was $14.5 billion."}
+  ],
+  "5": [
+    {"id": "q5-a1", "fact": "Microsoft's Azure and other cloud services revenue grew 29% in Q4 fiscal 2024."},
+    {"id": "q5-a2", "fact": "Microsoft's Azure and other cloud services revenue grew 30% in constant currency in Q4 fiscal 2024."}
+  ],
+  "6": [
+    {"id": "q6-a1", "fact": "Microsoft's Azure and other cloud services revenue grew 29% in Q1 fiscal 2024."},
+    {"id": "q6-a2", "fact": "Microsoft's Azure and other cloud services revenue grew 28% in constant currency in Q1 fiscal 2024."}
+  ],
+  "7": [
+    {"id": "q7-a1", "fact": "Microsoft attributed better-than-expected Azure growth in Q1 fiscal 2024 partly to increased GPU capacity."},
+    {"id": "q7-a2", "fact": "Microsoft attributed better-than-expected Azure growth in Q1 fiscal 2024 partly to better-than-expected GPU utilization of AI services."},
+    {"id": "q7-a3", "fact": "Microsoft cited slightly higher-than-expected per-user business growth as another contributor in Q1 fiscal 2024."}
+  ],
+  "8": [
+    {"id": "q8-a1", "fact": "Apple's revenue in Q4 fiscal 2024 was $94.9 billion."}
+  ],
+  "9": [
+    {"id": "q9-a1", "fact": "On its Q4 fiscal 2024 call Apple said the first Apple Intelligence features had become available earlier that week."},
+    {"id": "q9-a2", "fact": "The initial Apple Intelligence feature release described on the Q4 fiscal 2024 call was in US English."},
+    {"id": "q9-a3", "fact": "Apple planned additional Apple Intelligence features for December following its Q4 fiscal 2024 call."},
+    {"id": "q9-a4", "fact": "Apple said support for more languages would roll out in the coming months."}
+  ],
+  "10": [
+    {"id": "q10-a1", "fact": "AWS revenue in Q4 2023 was $24.2 billion."},
+    {"id": "q10-a2", "fact": "AWS revenue grew 13% year-over-year in Q4 2023."}
+  ],
+  "11": [
+    {"id": "q11-a1", "fact": "AWS revenue in Q4 2024 was $28.8 billion."},
+    {"id": "q11-a2", "fact": "AWS revenue grew 19% year-over-year in Q4 2024."}
+  ],
+  "12": [
+    {"id": "q12-a1", "fact": "Amazon reported growth in AWS generative AI offerings during Q4 2024."},
+    {"id": "q12-a2", "fact": "Amazon described technology infrastructure investment supporting demand for AWS AI services."},
+    {"id": "q12-a3", "fact": "Amazon reported growth in AWS non-generative AI offerings during Q4 2024."}
+  ],
+  "13": [
+    {"id": "q13-a1", "fact": "JPMorgan's net income in Q4 2023 was $9.3 billion."}
+  ],
+  "14": [
+    {"id": "q14-a1", "fact": "JPMorgan recorded a $2.9 billion FDIC special assessment in Q4 2023."}
+  ],
+  "15": [
+    {"id": "q15-a1", "fact": "JPMorgan's net income in Q4 2024 was $14 billion."}
+  ],
+  "16": [
+    {"id": "q16-a1", "fact": "On its Q4 2024 call JPMorgan forecast 2025 net interest income excluding markets of approximately $90 billion."}
+  ],
+  "17": [
+    {"id": "q17-a1", "fact": "AWS revenue grew 13% year-over-year in Q4 2023."},
+    {"id": "q17-a2", "fact": "AWS revenue grew 19% year-over-year in Q4 2024."}
+  ],
+  "18": [
+    {"id": "q18-a1", "fact": "Stacy Rasgon asked about next-generation product supply constraints on NVIDIA's Q4 fiscal 2024 call."},
+    {"id": "q18-a2", "fact": "Matt Ramsay asked about product allocation given demand exceeding supply on NVIDIA's Q4 fiscal 2024 call."},
+    {"id": "q18-a3", "fact": "Timothy Arcuri asked about shorter lead times and supply commitments on NVIDIA's Q4 fiscal 2024 call."}
+  ],
+  "19": [
+    {"id": "q19-a1", "fact": "The answer explicitly states that Tesla's Q4 2024 delivery count cannot be found in the indexed transcripts, rather than supplying a delivery count."}
+  ],
+  "20": [
+    {"id": "q20-a1", "fact": "The answer explicitly states that Apple's Q4 fiscal 2019 revenue cannot be found in the indexed transcripts, rather than supplying a revenue figure."}
+  ]
+}
